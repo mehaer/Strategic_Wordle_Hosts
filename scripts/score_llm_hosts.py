@@ -178,7 +178,8 @@ def main(argv=None) -> None:
         recs = read_jsonl(f)
         if recs:
             rows += score_records(recs[0]["model"], recs, info)
-    rows += reference_rows(info, cfg["samples"])
+    if cfg.get("samples", 0) > 0:                         # no sample method -> no sampled reference rows
+        rows += reference_rows(info, cfg["samples"])
     write_csv(out / "llm_scores.csv", rows)
     summary = summarize(rows)
     write_csv(out / "llm_summary.csv", summary)

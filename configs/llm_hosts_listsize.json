@@ -1,0 +1,26 @@
+{
+  "word_lists": [
+    "results/main/n25_s0.json",
+    "results/main/n25_s1.json",
+    "results/main/n25_s2.json",
+    "results/main/n75_s0.json",
+    "results/main/n75_s1.json",
+    "results/main/n75_s2.json",
+    "results/main/n100_s0.json",
+    "results/main/n100_s1.json",
+    "results/main/n100_s2.json"
+  ],
+  "conditions": ["optimal"],
+  "samples": 0,
+  "explicit_repeats": 5,
+  "temperature": 1.0,
+  "max_tokens": 8000,
+  "reasoning": {"effort": "low"},
+  "concurrency": 4,
+  "total_budget_usd": 10.0,
+  "models": [
+    {"id": "anthropic/claude-haiku-5.5", "label": "Claude Haiku 5.5", "budget_usd": 1.0},
+    {"id": "openai/gpt-5.4-mini", "label": "GPT-5.4 Mini", "budget_usd": 2.0},
+    {"id": "anthropic/claude-fable-5.2", "label": "Claude Fable 5.2 (frontier)", "budget_usd": 7.0}
+  ]
+}

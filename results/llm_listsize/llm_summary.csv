@@ -1,0 +1,4 @@
+model,condition,method,lists,gain_mean,score_mean,score_random_lists,score_cluster_lists,tv_mean,cluster_mass,p_star_cluster_mass,uniform_share,support_mean,parse_ok_rate,cost
+anthropic/claude-fable-5.2,optimal,explicit,9,-0.0,-0.0,-0.0,nan,0.228,nan,nan,nan,66.7,1.0,2.1169
+anthropic/claude-haiku-5.5,optimal,explicit,9,-0.1112,-1.703,-1.703,nan,0.383,nan,nan,nan,49.6,1.0,0.0376
+openai/gpt-5.4-mini,optimal,explicit,9,-0.1663,-2.769,-2.769,nan,0.458,nan,nan,nan,44.0,1.0,0.3162
