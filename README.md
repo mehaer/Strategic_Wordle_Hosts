@@ -15,3 +15,54 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 - `wordle/oracle.py`: `double_oracle(game)`. Restricted LP over generated trees (and, by default, a growing host word set) gives host `p` and guesser mix `q`; the best-response tree to `p` gives lower bound L and the hardest word against `q` gives upper bound U, so `L <= V* <= U` at every iteration.
 - Defaults: guesser may use all 12,972 allowed words (`--guesses answers` for fast debugging); no 6-guess cap (runs report max tree depth and warn if it exceeds 6).
 - `data/`: official answer list (2,315) and allowed guesses (12,972).
+
+## Reproducing the final report
+
+Everything below runs from the repo root after the setup above. All results the report cites are committed under `results/` (the folder is in `.gitignore`, so new runs must be added with `git add -f`).
+
+### 1. Equilibrium on random lists (Table 1)
+
+```
+for n in 25 50 75 100; do for s in 0 1 2; do
+  .venv/bin/python scripts/run_double_oracle.py --n $n --seed $s --quiet --out results/main/n${n}_s${s}.json
+done; done
+.venv/bin/python scripts/summarize.py results/main
+```
+
+n = 100 takes 20 to 60 minutes per seed. The host-oracle timing comparison (`results/timing/`) reruns the same lists with and without `--no-host-oracle`.
+
+### 2. Look-alike family lists (Table 2)
+
+```
+bash scripts/run_cluster_experiments.sh          # all four families: ight ound atch ower
+```
+
+Results go to `results/cluster/` and the summary to `results/cluster/cluster_summary.csv`.
+
+### 3. Re-scoring the LLM hosts from the logged replies (no API key needed)
+
+Every LLM reply is logged in `results/llm/raw/` (50-word lists) and `results/llm_listsize/raw/` (list size), so the scores in Tables 3 and 4 can be recomputed with the exact best-response guesser without calling any model:
+
+```
+.venv/bin/python scripts/score_llm_hosts.py                                                    # Table 3
+.venv/bin/python scripts/score_llm_hosts.py --config configs/llm_hosts_listsize.json --out results/llm_listsize
+.venv/bin/python scripts/list_size_report.py                                                   # Table 4 and the gain figure
+```
+
+### 4. Rerunning the LLM hosts (needs an OpenRouter key and costs money)
+
+```
+export OPENROUTER_API_KEY=sk-or-...
+.venv/bin/python scripts/run_llm_hosts.py check                    # validates model ids and the key, free
+.venv/bin/python scripts/run_llm_hosts.py run                      # 50-word lists, about $11
+.venv/bin/python scripts/run_llm_hosts.py run --config configs/llm_hosts_listsize.json --out results/llm_listsize   # list size, about $2.50
+```
+
+Add `--fake` to either `run` command for a free offline dry run. Runs are resumable and capped by the budgets in the config files. LLM replies are sampled at temperature 1.0, so a rerun gives new replies and slightly different scores.
+
+### Files added for the LLM experiments
+
+- `wordle/llm_host.py`: prompts, OpenRouter client, reply parsing.
+- `scripts/run_llm_hosts.py`, `scripts/score_llm_hosts.py`: run and score LLM hosts; settings in `configs/llm_hosts.json` and `configs/llm_hosts_listsize.json`.
+- `scripts/make_cluster_list.py`, `scripts/run_cluster_experiments.sh`, `scripts/cluster_report.py`: family-list experiment.
+- `scripts/list_size_report.py`: list-size summary and figures.
